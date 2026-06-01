@@ -1,0 +1,54 @@
+---
+- name: Развертывание контейнера безопасности облака
+  hosts: local_servers
+  become: no
+  vars:
+    project_path: "/tmp/cloud_security_container"
+
+  tasks:
+    - name: Создание директории проекта
+      file:
+        path: "{{ project_path }}"
+        state: directory
+        mode: '0755'
+
+    - name: Копирование файлов контейнера
+      synchronize:
+        src: /home/runner/workspace/
+        dest: "{{ project_path }}"
+        rsync_opts:
+          - "--exclude=venv310"
+          - "--exclude=.git"
+          - "--exclude=ansible-project"
+          - "--exclude=__pycache__"
+
+    - name: Установка зависимостей Python
+      pip:
+        requirements: "{{ project_path }}/requirements.txt"
+        virtualenv: "{{ project_path }}/venv"
+        virtualenv_python: python3
+
+    - name: Применение миграций базы данных
+      shell:
+        cmd: |
+          source {{ project_path }}/venv/bin/activate
+          python3 {{ project_path }}/manage.py migrate
+        chdir: "{{ project_path }}"
+
+    - name: Загрузка начальных данных и создание пользователей
+      shell:
+        cmd: |
+          source {{ project_path }}/venv/bin/activate
+          python3 {{ project_path }}/load_data.py
+        chdir: "{{ project_path }}"
+
+    - name: Запуск контейнера в фоновом режиме
+      shell:
+        cmd: |
+          source {{ project_path }}/venv/bin/activate
+          nohup python3 {{ project_path }}/manage.py runserver 0.0.0.0:8080 > /tmp/container.log 2>&1 &
+        chdir: "{{ project_path }}"
+
+    - name: Вывод сообщения об успешном развертывании
+      debug:
+        msg: "Контейнер безопасности облака успешно развернут и запущен на порту 8080"

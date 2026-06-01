@@ -1,0 +1,8 @@
+timestamp,user,operation,size_mb,source,destination
+2026-06-01 10:00:00,alice,read,10,/data/public,-
+2026-06-01 10:05:00,alice,copy,5000,/data/confidential/customers,/tmp/alice/
+2026-06-01 10:10:00,bob,read,5,/data/public,-
+2026-06-01 10:15:00,alice,copy,20000,/data/confidential/finance,/tmp/alice/
+2026-06-01 10:20:00,bob,copy,100,/data/public,/home/bob/
+2026-06-01 23:30:00,alice,copy,500,/data/public,/tmp/alice/
+2026-06-01 09:00:00,charlie,copy,50,/data/public,/approved/charlie/
